@@ -185,7 +185,7 @@ textarea.input{resize:vertical;min-height:72px}
 .page-desc{font-size:13px;color:var(--muted);margin-top:3px}
 
 /* user status cards (admin dashboard) */
-.user-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.user-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:20px}
 @media(max-width:680px){.user-cards{grid-template-columns:1fr}}
 .user-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
            padding:18px;cursor:pointer;transition:border-color .15s}
@@ -401,6 +401,7 @@ textarea.input{resize:vertical;min-height:72px}
       <button class="who-btn" data-who="admin">관리자</button>
       <button class="who-btn" data-who="yuchan">김유찬</button>
       <button class="who-btn" data-who="seungwoo">한승우</button>
+      <button class="who-btn" data-who="myeongseon">조명선</button>
     </div>
     <div class="login-field">
       <label class="label" for="pw-input">비밀번호</label>
@@ -423,6 +424,7 @@ textarea.input{resize:vertical;min-height:72px}
       <div class="nav-section">코치</div>
       <a href="#" data-sv="a-yuchan">김유찬</a>
       <a href="#" data-sv="a-seungwoo">한승우</a>
+      <a href="#" data-sv="a-myeongseon">조명선</a>
       <div class="nav-section">기록</div>
       <a href="#" data-sv="a-records">전체 기록</a>
       <div class="nav-section">도구</div>
@@ -513,12 +515,43 @@ textarea.input{resize:vertical;min-height:72px}
       </div>
     </section>
 
+    <!-- MYEONGSEON DETAIL -->
+    <section class="subview" id="a-myeongseon">
+      <div class="page-header flex justify-between items-center">
+        <div>
+          <div class="page-title">조명선 코치님</div>
+          <div class="page-desc">운동일: 월 · 수 · 금 · 토</div>
+        </div>
+      </div>
+      <div class="flex gap-8" style="margin-bottom:16px">
+        <button class="btn btn-ghost btn-sm btn-red" data-tab="week" onclick="adminTab('myeongseon','week',this)">이번 주</button>
+        <button class="btn btn-ghost btn-sm" data-tab="records" onclick="adminTab('myeongseon','records',this)">기록</button>
+        <button class="btn btn-ghost btn-sm" data-tab="sched" onclick="adminTab('myeongseon','sched',this)">스케줄 편집</button>
+      </div>
+      <div id="myeongseon-tab-week">
+        <div class="section-title">이번 주 현황</div>
+        <div id="week-myeongseon"></div>
+      </div>
+      <div id="myeongseon-tab-records" class="hidden">
+        <div class="section-title">기록 내역</div>
+        <div class="card" style="overflow-x:auto"><table class="records-table" id="tbl-myeongseon"></table></div>
+      </div>
+      <div id="myeongseon-tab-sched" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div class="section-title" style="margin-bottom:0">운동 목록 편집</div>
+          <button class="btn btn-ghost btn-sm" onclick="showAddEx('myeongseon')">+ 운동 추가</button>
+        </div>
+        <div class="schedule-grid" id="sched-myeongseon"></div>
+        <div id="add-ex-myeongseon"></div>
+      </div>
+    </section>
+
     <!-- ALL RECORDS -->
     <section class="subview" id="a-records">
       <div class="page-header flex justify-between items-center">
         <div>
           <div class="page-title">전체 기록</div>
-          <div class="page-desc">두 코치님의 재활 기록 통합 조회</div>
+          <div class="page-desc">전체 코치님의 재활 기록 통합 조회</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
           <select id="records-filter-uid" class="input" style="width:auto;font-size:13px;padding:6px 10px"
@@ -526,6 +559,7 @@ textarea.input{resize:vertical;min-height:72px}
             <option value="all">전체</option>
             <option value="yuchan">김유찬</option>
             <option value="seungwoo">한승우</option>
+            <option value="myeongseon">조명선</option>
           </select>
           <select id="records-filter-count" class="input" style="width:auto;font-size:13px;padding:6px 10px"
             onchange="renderAllRecords()">
@@ -567,6 +601,7 @@ textarea.input{resize:vertical;min-height:72px}
             <option value="both">전체</option>
             <option value="yuchan">김유찬</option>
             <option value="seungwoo">한승우</option>
+            <option value="myeongseon">조명선</option>
           </select>
         </div>
       </div>
@@ -626,6 +661,13 @@ textarea.input{resize:vertical;min-height:72px}
               <button class="btn btn-ghost btn-sm" onclick="savePw('seungwoo')">저장</button>
             </div>
           </div>
+          <div class="settings-row">
+            <label class="label">조명선 비밀번호</label>
+            <div class="api-key-row">
+              <input class="input" id="pw-myeongseon" type="password" placeholder="새 비밀번호">
+              <button class="btn btn-ghost btn-sm" onclick="savePw('myeongseon')">저장</button>
+            </div>
+          </div>
         </div>
         <div class="settings-desc">관리자 비밀번호는 소스코드에서 변경 가능합니다.</div>
       </div>
@@ -644,6 +686,12 @@ textarea.input{resize:vertical;min-height:72px}
             <textarea class="input" id="profile-seungwoo" rows="7"
               placeholder="예) 나이: 32세&#10;진단: 고관절 충돌 증후군&#10;수술 이력: 없음&#10;주의: 깊은 스쿼트 금지&#10;..."></textarea>
             <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%" onclick="saveProfile('seungwoo')">저장</button>
+          </div>
+          <div class="settings-row">
+            <label class="label">조명선 코치님</label>
+            <textarea class="input" id="profile-myeongseon" rows="7"
+              placeholder="나이, 진단, 수술 이력, 주의사항 등을 적어주세요"></textarea>
+            <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%" onclick="saveProfile('myeongseon')">저장</button>
           </div>
         </div>
       </div>
@@ -829,8 +877,11 @@ const TOTAL_DAYS = 30;
 const USERS = {
   admin:    { name:'관리자', pw:'admin1234' },
   yuchan:   { name:'김유찬', days:['mon','wed','fri','sat'] },
-  seungwoo: { name:'한승우', days:['mon','wed','fri','sat'] }
+  seungwoo: { name:'한승우', days:['mon','wed','fri','sat'] },
+  myeongseon: { name:'조명선', days:['mon','wed','fri','sat'],
+                start:'2026-12-23', total:9, end:'2026-12-31', label:'재활' }   // 연말(12/31)까지
 };
+const COACHES = ['yuchan','seungwoo','myeongseon'];
 
 const DEFAULT_SCHEDULES = {
   yuchan: [
@@ -852,7 +903,8 @@ const DEFAULT_SCHEDULES = {
     {id:'s6',cat:'근력',name:'데드버그 (Dead Bug)',sets:'10회 × 3세트',note:'허리 바닥에 붙이고 천천히, 허리 뜨면 멈추기'},
     {id:'s7',cat:'근력',name:'사이드라잉 힙 어브덕션',sets:'15회 × 3세트 (양측)',note:'발끝 살짝 앞으로, 골반 흔들지 않기'},
     {id:'s8',cat:'근력',name:'폼롤러 고관절 가동화',sets:'각 부위 2분',note:'TFL · 장경인대 · 둔근 롤링'}
-  ]
+  ],
+  myeongseon: []   // 관리자 > 스케줄 편집 또는 AI 채팅으로 채우기
 };
 
 /* ════════════════════════════════════════════════════
@@ -907,14 +959,15 @@ let chatHistory = [];
 let coachChatHistory = [];
 let adminSending = false;
 let coachSending = false;
-let profiles = { yuchan: '', seungwoo: '' }; // 코치 프로필/병력
+let profiles = { yuchan: '', seungwoo: '', myeongseon: '' }; // 코치 프로필/병력
 let rehabRef = ''; // 관리자 재활 참고자료
 let sleepVal = 7.0;
 let painMorning = 0;
 let painEvening = 0;
 
 /* passwords changeable via settings */
-let userPws = JSON.parse(localStorage.getItem('gb_pws') || '{"yuchan":"0000","seungwoo":"0000"}');
+let userPws = Object.assign({yuchan:'0000',seungwoo:'0000',myeongseon:'0000'},
+                            JSON.parse(localStorage.getItem('gb_pws') || '{}'));
 
 /* ════════════════════════════════════════════════════
    DB INIT
@@ -948,9 +1001,16 @@ async function initDb() {
         if (currentUser === 'admin') renderAdminSched('seungwoo');
       }
     }, () => {});
+    db.doc('schedules/myeongseon').onSnapshot(snap => {
+      if (snap.exists && snap.data().items) {
+        schedules.myeongseon = snap.data().items;
+        if (currentUser === 'myeongseon') renderUserSchedule();
+        if (currentUser === 'admin') renderAdminSched('myeongseon');
+      }
+    }, () => {});
     // Load records
     const today = todayStr();
-    ['yuchan','seungwoo'].forEach(uid => {
+    COACHES.forEach(uid => {
       db.collection('records').where('user','==',uid).limit(90)
         .onSnapshot(snap => {
           records[uid] = snap.docs.map(d => ({id:d.id, ...d.data()}))
@@ -961,7 +1021,7 @@ async function initDb() {
     });
     // Subscribe to checks for the entire current week (both users)
     getWeekDates().forEach(dateStr => {
-      ['yuchan','seungwoo'].forEach(uid => {
+      COACHES.forEach(uid => {
         db.doc(`checks/${uid}-${dateStr}`).onSnapshot(snap => {
           checks[`${uid}-${dateStr}`] = snap.exists ? (snap.data().done || []) : [];
           if (currentUser === 'admin') renderAdminDashboard();
@@ -970,7 +1030,7 @@ async function initDb() {
       });
     });
     // Subscribe to profiles
-    ['yuchan','seungwoo'].forEach(uid => {
+    COACHES.forEach(uid => {
       db.doc(`profiles/${uid}`).onSnapshot(snap => {
         if (snap.exists) {
           profiles[uid] = snap.data().text || '';
@@ -1016,11 +1076,15 @@ async function initDb() {
     // Seed schedules if not exist
     const ysSnap = await db.doc('schedules/yuchan').get();
     if (!ysSnap.exists) await db.doc('schedules/yuchan').set({items: schedules.yuchan});
+    const msSnap = await db.doc('schedules/myeongseon').get();
+    if (!msSnap.exists) await db.doc('schedules/myeongseon').set({items: schedules.myeongseon});
     const ssSnap = await db.doc('schedules/seungwoo').get();
     if (!ssSnap.exists) await db.doc('schedules/seungwoo').set({items: schedules.seungwoo});
     // Load profiles from DB
     const ypSnap = await db.doc('profiles/yuchan').get();
     if (ypSnap.exists) profiles.yuchan = ypSnap.data().text || '';
+    const mpSnap = await db.doc('profiles/myeongseon').get();
+    if (mpSnap.exists) profiles.myeongseon = mpSnap.data().text || '';
     const spSnap = await db.doc('profiles/seungwoo').get();
     if (spSnap.exists) profiles.seungwoo = spSnap.data().text || '';
     // Load rehab reference material
@@ -1045,6 +1109,7 @@ async function initDb() {
   // localStorage fallback for profiles
   if (!profiles.yuchan) profiles.yuchan = lsGet('gb_profile_yuchan', '');
   if (!profiles.seungwoo) profiles.seungwoo = lsGet('gb_profile_seungwoo', '');
+  if (!profiles.myeongseon) profiles.myeongseon = lsGet('gb_profile_myeongseon', '');
   if (!rehabRef) rehabRef = lsGet('gb_rehab_ref', '');
 }
 
@@ -1061,13 +1126,16 @@ function formatDate(d) {
   return `${m}월 ${day}일`;
 }
 
-function getDayRemaining() {
-  const start = new Date(START_DATE);
+function getDayRemaining(uid) {
+  const u = USERS[uid] || {};
+  const startStr = u.start || START_DATE;
+  const total = u.total || TOTAL_DAYS;
+  const start = new Date(startStr);
   const today = new Date(todayStr());
   const diff = Math.floor((today - start) / 86400000);
-  if (diff < 0) return {type:'pre', days: -diff};
-  if (diff >= TOTAL_DAYS) return {type:'done'};
-  return {type:'active', d: TOTAL_DAYS - diff};
+  if (diff < 0) return {type:'pre', days: -diff, start:startStr, total};
+  if (diff >= total) return {type:'done', total};
+  return {type:'active', d: total - diff, total};
 }
 
 function isTodayExerciseDay(uid) {
@@ -1108,8 +1176,7 @@ function doLogin(who, pw) {
   const err = document.getElementById('login-error');
   let valid = false;
   if (who === 'admin' && pw === USERS.admin.pw) valid = true;
-  if (who === 'yuchan' && pw === userPws.yuchan) valid = true;
-  if (who === 'seungwoo' && pw === userPws.seungwoo) valid = true;
+  if (COACHES.includes(who) && userPws[who] && pw === userPws[who]) valid = true;
   if (!valid) { err.textContent = '비밀번호가 틀렸습니다'; return; }
   err.textContent = '';
   currentUser = who;
@@ -1144,6 +1211,7 @@ function initAdmin() {
   renderAdminDashboard();
   renderAdminSched('yuchan');
   renderAdminSched('seungwoo');
+  renderAdminSched('myeongseon');
   // Load API key
   const prov = lsGet('gb_ai_provider', 'openai');
   document.getElementById('ai-provider').value = prov;
@@ -1167,6 +1235,7 @@ function initAdmin() {
       document.getElementById(a.dataset.sv).classList.add('active');
       if (a.dataset.sv === 'a-yuchan') renderCoachWeek('yuchan');
       if (a.dataset.sv === 'a-seungwoo') renderCoachWeek('seungwoo');
+      if (a.dataset.sv === 'a-myeongseon') renderCoachWeek('myeongseon');
       if (a.dataset.sv === 'a-records') renderAllRecords();
       if (a.dataset.sv === 'a-settings') loadProfileUI();
     });
@@ -1178,7 +1247,7 @@ function renderAdminDashboard() {
   const today = todayStr();
   const container = document.getElementById('admin-user-cards');
 
-  container.innerHTML = ['yuchan','seungwoo'].map(uid => {
+  container.innerHTML = COACHES.map(uid => {
     const u = USERS[uid];
     const todayRec = (records[uid]||[]).find(r => r.date === today);
 
@@ -1254,7 +1323,7 @@ function renderAdminDashboard() {
 }
 
 function adminGoUser(uid) {
-  const sv = uid === 'yuchan' ? 'a-yuchan' : 'a-seungwoo';
+  const sv = 'a-' + uid;
   document.querySelectorAll('#admin-nav a').forEach(x => x.classList.remove('active'));
   document.querySelector(`[data-sv="${sv}"]`).classList.add('active');
   document.querySelectorAll('.subview').forEach(s => s.classList.remove('active'));
@@ -1475,7 +1544,7 @@ function renderAllRecords() {
 
   // Build merged list with uid tag
   let merged = [];
-  const uids = filterUid === 'all' ? ['yuchan','seungwoo'] : [filterUid];
+  const uids = filterUid === 'all' ? COACHES : [filterUid];
   uids.forEach(uid => {
     (records[uid] || []).forEach(r => merged.push({...r, _uid: uid}));
   });
@@ -1501,9 +1570,12 @@ function renderAllRecords() {
         ${merged.map(r => {
           const name = USERS[r._uid]?.name || r._uid;
           const pm = r.painMorning||0, pe = r.painEvening||0;
-          const badge = r._uid === 'yuchan'
+          const bc = r._uid === 'yuchan' ? ['rgba(224,45,60,.12)','var(--red)']
+                   : r._uid === 'myeongseon' ? ['rgba(34,197,94,.12)','var(--green)']
+                   : ['rgba(59,130,246,.12)','var(--blue)'];
+          const badge = false
             ? `<span style="background:rgba(224,45,60,.12);color:var(--red);border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700">${name}</span>`
-            : `<span style="background:rgba(59,130,246,.12);color:var(--blue);border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700">${name}</span>`;
+            : `<span style="background:${bc[0]};color:${bc[1]};border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700">${name}</span>`;
           return `<tr>
             <td>${badge}</td>
             <td style="white-space:nowrap">${formatDate(r.date)}</td>
@@ -1631,7 +1703,7 @@ async function saveProfile(uid) {
 }
 
 function loadProfileUI() {
-  ['yuchan','seungwoo'].forEach(uid => {
+  COACHES.forEach(uid => {
     const el = document.getElementById(`profile-${uid}`);
     if (el) el.value = profiles[uid] || '';
   });
@@ -1706,7 +1778,7 @@ function showScheduleApplyBtn(jsonStr, uid) {
 async function applySchedule(uid) {
   const raw = _pendingSchedule;
   if (!raw) { showToast('적용할 스케쥴이 없습니다. 다시 AI에게 요청하세요.'); return; }
-  const prefix = uid === 'yuchan' ? 'y' : 's';
+  const prefix = uid.charAt(0);
   const newItems = raw.map((e, i) => ({
     id: `${prefix}gpt${Date.now()}_${i}`,
     cat: e.cat || '근력',
@@ -1760,7 +1832,10 @@ function initUser(uid) {
 }
 
 function renderCountdown() {
-  const cd = getDayRemaining();
+  const cd = getDayRemaining(currentUser);
+  const cu = USERS[currentUser] || {};
+  const tag = cu.label || '재활 2기';
+  const endStr = cu.end || '2026-11-10';
   const cdNum = document.getElementById('cd-number');
   const cdLabel = document.getElementById('cd-label');
   const cdDate = document.getElementById('cd-date');
@@ -1769,7 +1844,8 @@ function renderCountdown() {
   // 코치별 2기 목표
   const GOALS = {
     yuchan:   ['🪑 앉았다 일어설 때 통증 강도 낮추기', '🏃 일상생활 통증 강도 -2'],
-    seungwoo: ['💪 운동 강도 올리기', '😌 통증 수준 유지']
+    seungwoo: ['💪 운동 강도 올리기', '😌 통증 수준 유지'],
+    myeongseon: ['📅 연말(12월 31일)까지 재활 프로그램 진행']
   };
   const uid = currentUser;
   const goalLines = GOALS[uid] || [];
@@ -1784,15 +1860,15 @@ function renderCountdown() {
   if (cd.type === 'pre') {
     cdNum.innerHTML = `<div class="countdown-pre">D-${cd.days}</div>`;
     cdLabel.textContent = '시작까지 남은 날';
-    cdDate.textContent = `프로그램 시작: ${formatDate(START_DATE)}`;
+    cdDate.textContent = `프로그램 시작: ${formatDate(cd.start)}`;
   } else if (cd.type === 'done') {
     cdNum.innerHTML = `<div class="countdown-done">완료</div>`;
-    cdLabel.textContent = '30일 재활 2기 완료!';
+    cdLabel.textContent = `${cd.total}일 ${tag} 완료!`;
     cdDate.textContent = '';
   } else {
     cdNum.innerHTML = `<div class="countdown-d">D-${String(cd.d).padStart(2,'0')}</div>`;
-    cdLabel.textContent = `재활 2기 ${TOTAL_DAYS-cd.d+1}일차 · ${cd.d}일 남음`;
-    cdDate.textContent = `${formatDate(todayStr())} · 목표 완주: ${formatDate('2026-11-10')}`;
+    cdLabel.textContent = `${tag} ${cd.total-cd.d+1}일차 · ${cd.d}일 남음`;
+    cdDate.textContent = `${formatDate(todayStr())} · 목표 완주: ${formatDate(endStr)}`;
   }
 }
 
@@ -1889,7 +1965,7 @@ function renderTodayExercises() {
   const container = document.getElementById('today-exercises');
   const titleEl = document.getElementById('today-title');
   if (!isTodayExerciseDay(uid)) {
-    const nDays = {yuchan:'월 · 수 · 금 · 토', seungwoo:'월 · 수 · 금 · 토'};
+    const nDays = {yuchan:'월 · 수 · 금 · 토', seungwoo:'월 · 수 · 금 · 토', myeongseon:'월 · 수 · 금 · 토'};
     titleEl.textContent = '오늘의 운동';
     container.innerHTML = `<div class="rest-day">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">오늘은 휴식일입니다</div>
@@ -2274,15 +2350,11 @@ async function sendChat() {
   // Build context
   const ctx = document.getElementById('chat-context').value;
   const ctxParts = [];
-  if (ctx !== 'seungwoo') {
-    const prof = profiles.yuchan ? `\n- 프로필/병력:\n${profiles.yuchan}` : '';
-    ctxParts.push(`## 김유찬 코치님\n- 운동일: 월/수/금/토${prof}\n- 현재 운동: ${schedules.yuchan.map(e=>`${e.name} (${e.sets}${e.note?`, 주의: ${e.note}`:''})`).join(', ')}`);
-  }
-  if (ctx !== 'yuchan') {
-    const prof = profiles.seungwoo ? `\n- 프로필/병력:\n${profiles.seungwoo}` : '';
-    ctxParts.push(`## 한승우 코치님\n- 운동일: 월/수/금/토${prof}\n- 현재 운동: ${schedules.seungwoo.map(e=>`${e.name} (${e.sets}${e.note?`, 주의: ${e.note}`:''})`).join(', ')}`);
-  }
-  const uidsForCtx = ctx === 'both' ? ['yuchan','seungwoo'] : [ctx];
+  COACHES.filter(c => ctx === 'both' || ctx === c).forEach(c => {
+    const prof = profiles[c] ? `\n- 프로필/병력:\n${profiles[c]}` : '';
+    ctxParts.push(`## ${USERS[c].name} 코치님\n- 운동일: 월/수/금/토${prof}\n- 현재 운동: ${schedules[c].map(e=>`${e.name} (${e.sets}${e.note?`, 주의: ${e.note}`:''})`).join(', ')}`);
+  });
+  const uidsForCtx = ctx === 'both' ? COACHES : [ctx];
   const recentCtx = buildRecentRecordsContext(uidsForCtx);
   const rehabRefBlock = rehabRef ? `\n\n--- 재활 참고자료 ---\n${rehabRef}` : '';
   const systemMsg = `당신은 복싱 코치들의 재활을 전문으로 하는 물리치료사입니다. G복싱 소속 코치님들의 재활 프로그램을 담당하고 있습니다.${rehabRefBlock}
@@ -2503,7 +2575,7 @@ function showToast(msg, type) {
    BOOT
 ═══════════════════════════════════════════════════════ */
 // Load schedules from localStorage as fallback
-['yuchan','seungwoo'].forEach(uid => {
+COACHES.forEach(uid => {
   const saved = lsGet('gb_sched_'+uid, null);
   if (saved && Array.isArray(saved)) schedules[uid] = saved;
 });
